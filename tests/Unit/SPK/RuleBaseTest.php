@@ -107,7 +107,7 @@ test('non-high rules follow the approved consequence table', function () {
 
     foreach ([
         'normal|normal|normal|rendah' => 'normal',
-        'normal|normal|normal|sedang' => 'normal',
+        'normal|meningkat|normal|rendah' => 'normal',
     ] as $combination => $consequence) {
         expect($rules[$combination])->toBe($consequence);
     }
@@ -116,7 +116,7 @@ test('non-high rules follow the approved consequence table', function () {
         if (! str_contains($combination, 'tinggi')
             && ! in_array($combination, [
                 'normal|normal|normal|rendah',
-                'normal|normal|normal|sedang',
+                'normal|meningkat|normal|rendah',
             ], true)) {
             expect($consequence)->toBe(
                 'perlu_perhatian',
@@ -132,7 +132,8 @@ test('boundary and increasing-input combinations have their specified consequenc
     $expected = [
         'rendah|normal|normal|rendah' => 'perlu_perhatian',
         'normal|normal|normal|rendah' => 'normal',
-        'normal|normal|normal|sedang' => 'normal',
+        'normal|meningkat|normal|rendah' => 'normal',
+        'normal|normal|normal|sedang' => 'perlu_perhatian',
         'normal|meningkat|normal|sedang' => 'perlu_perhatian',
         'normal|normal|meningkat|rendah' => 'perlu_perhatian',
         'normal|meningkat|meningkat|sedang' => 'perlu_perhatian',

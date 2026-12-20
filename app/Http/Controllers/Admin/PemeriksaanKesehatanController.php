@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdatePemeriksaanKesehatanRequest;
 use App\Models\PemeriksaanKesehatan;
+use App\Services\SPK\MamdaniSPKService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -81,7 +82,11 @@ class PemeriksaanKesehatanController extends Controller
         ]);
     }
 
-    public function update(UpdatePemeriksaanKesehatanRequest $request, PemeriksaanKesehatan $examination)
+    public function update(
+        UpdatePemeriksaanKesehatanRequest $request,
+        PemeriksaanKesehatan $examination,
+        MamdaniSPKService $spkService,
+    )
     {
         $validated = $request->validated();
         $systolic = $validated['tekanan_sistolik'] ?? null;
@@ -108,6 +113,7 @@ class PemeriksaanKesehatanController extends Controller
             'tekanan_diastolik' => $diastolic,
             'imt' => $bmi,
         ]));
+        $spkService->recalculate($examination);
 
         return back()->with('success', 'Data pemeriksaan berhasil diperbarui.');
     }

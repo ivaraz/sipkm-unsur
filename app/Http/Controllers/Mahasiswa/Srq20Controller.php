@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Mahasiswa\StoreSrq20Request;
 use App\Models\JawabanSRQ20;
 use App\Models\SRQ20;
+use App\Services\SPK\MamdaniSPKService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -38,7 +39,7 @@ class Srq20Controller extends Controller
         ]);
     }
 
-    public function store(StoreSrq20Request $request)
+    public function store(StoreSrq20Request $request, MamdaniSPKService $spkService)
     {
         $profil = Auth::user()->profilMahasiswa()->firstOrFail();
         $pendaftaran = $profil->pendaftaranPemeriksaan()->with('pemeriksaan')->firstOrFail();
@@ -70,6 +71,7 @@ class Srq20Controller extends Controller
                 ]);
             }
         });
+        $spkService->recalculate($pemeriksaan);
 
         return redirect()
             ->route('mahasiswa.riwayat-pemeriksaan')

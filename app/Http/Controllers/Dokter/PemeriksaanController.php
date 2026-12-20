@@ -39,23 +39,27 @@ class PemeriksaanController extends Controller
             'belum_dievaluasi' => $examinations->filter(fn ($exam) => $exam->evaluasiDokter === null)->count(),
             'sudah_dievaluasi' => $examinations->filter(fn ($exam) => $exam->evaluasiDokter !== null)->count(),
             'hasil_spk_tersedia' => $examinations->filter(fn ($exam) => $exam->hasilSPK !== null)->count(),
+            'sehat' => $examinations->filter(
+                fn ($exam) => $this->spkRecommendation($exam->hasilSPK?->kategori_kondisi) === 'Sehat'
+            )->count(),
+            'perlu_evaluasi_tindak_lanjut' => $examinations->filter(
+                fn ($exam) => $this->spkRecommendation($exam->hasilSPK?->kategori_kondisi) === 'Perlu Evaluasi Tindak Lanjut'
+            )->count(),
         ];
 
-        $recent = $examinations
-            ->take(8)
-            ->map(fn (PemeriksaanKesehatan $exam) => [
-                'id' => $exam->id_pemeriksaan,
-                'nama' => $exam->pendaftaran->mahasiswa->user->name,
-                'nomor_register' => $exam->pendaftaran->mahasiswa->nomor_register,
-                'program_studi' => $exam->pendaftaran->mahasiswa->programStudi?->nama_prodi,
-                'tanggal_pemeriksaan' => $exam->tanggal_pemeriksaan->toDateString(),
-                'kategori_spk' => $exam->hasilSPK?->kategori_kondisi,
-                'sudah_dievaluasi' => $exam->evaluasiDokter !== null,
-            ]);
+        $mapped = $examinations->map(fn (PemeriksaanKesehatan $exam) => $this->mapDashboardExamination($exam));
 
         return Inertia::render('dokter/dashboard', [
             'summary' => $summary,
-            'recent' => $recent,
+            'spkCategories' => [
+                'sehat' => $mapped
+                    ->filter(fn (array $exam) => $exam['rekomendasi_spk'] === 'Sehat')
+                    ->values(),
+                'perlu_evaluasi_tindak_lanjut' => $mapped
+                    ->filter(fn (array $exam) => $exam['rekomendasi_spk'] === 'Perlu Evaluasi Tindak Lanjut')
+                    ->values(),
+            ],
+            'recent' => $mapped->take(8)->values(),
         ]);
     }
 
@@ -97,6 +101,7 @@ class PemeriksaanController extends Controller
                 'nomor_register' => $examination->pendaftaran->mahasiswa->nomor_register,
                 'program_studi' => $examination->pendaftaran->mahasiswa->programStudi->nama_prodi,
                 'kategori_spk' => $examination->hasilSPK?->kategori_kondisi,
+                'rekomendasi_spk' => $this->spkRecommendation($examination->hasilSPK?->kategori_kondisi),
                 'sudah_dievaluasi' => (bool) $examination->evaluasiDokter,
                 'tanggal_evaluasi' => $examination->evaluasiDokter?->tanggal_evaluasi?->toDateString(),
             ]);
@@ -117,7 +122,7 @@ class PemeriksaanController extends Controller
             'pendaftaran.mahasiswa.programStudi',
             'pendaftaran.jadwal',
             'hasilSPK',
-            'srq20',
+            'srq20.jawaban',
             'evaluasiDokter',
         ]);
 
@@ -140,6 +145,7 @@ class PemeriksaanController extends Controller
                 'hasil_spk' => $examination->hasilSPK ? [
                     'nilai_defuzzifikasi' => $examination->hasilSPK->nilai_defuzzifikasi,
                     'kategori_kondisi' => $examination->hasilSPK->kategori_kondisi,
+                    'rekomendasi_spk' => $this->spkRecommendation($examination->hasilSPK->kategori_kondisi),
                     'tanggal_analisis' => $examination->hasilSPK->tanggal_analisis?->toDateString(),
                     'versi_metode' => $examination->hasilSPK->versi_metode,
                 ] : null,
@@ -147,6 +153,15 @@ class PemeriksaanController extends Controller
                     'tanggal_pengisian' => $examination->srq20->tanggal_pengisian?->toDateString(),
                     'total_skor' => $examination->srq20->total_skor,
                     'status_screening' => $examination->srq20->status_screening,
+                    'jawaban' => $examination->srq20->jawaban
+                        ->sortBy('no_pertanyaan')
+                        ->map(fn ($item) => [
+                            'no_pertanyaan' => $item->no_pertanyaan,
+                            'jawaban' => $item->jawaban,
+                            'skor' => $item->skor,
+                        ])
+                        ->values()
+                        ->all(),
                 ] : null,
                 'evaluasi' => $examination->evaluasiDokter ? [
                     'kesimpulan' => $examination->evaluasiDokter->kesimpulan,
@@ -169,8 +184,13 @@ class PemeriksaanController extends Controller
                 ->lockForUpdate()
                 ->first();
 
+            $validated = $request->validated();
+
             $attributes = [
-                ...$request->validated(),
+                ...$validated,
+                'rekomendasi_tindak_lanjut' => $validated['kesimpulan'] === 'Tidak Sehat'
+                    ? ($validated['rekomendasi_tindak_lanjut'] ?? null)
+                    : null,
                 'id_user_dokter' => Auth::id(),
                 'tanggal_evaluasi' => now()->toDateString(),
             ];
@@ -188,6 +208,30 @@ class PemeriksaanController extends Controller
         return redirect()
             ->route('dokter.pemeriksaan.show', $examination)
             ->with('success', 'Evaluasi dokter berhasil disimpan.');
+    }
+
+    private function mapDashboardExamination(PemeriksaanKesehatan $exam): array
+    {
+        return [
+            'id' => $exam->id_pemeriksaan,
+            'nama' => $exam->pendaftaran->mahasiswa->user->name,
+            'nomor_register' => $exam->pendaftaran->mahasiswa->nomor_register,
+            'program_studi' => $exam->pendaftaran->mahasiswa->programStudi?->nama_prodi,
+            'tanggal_pemeriksaan' => $exam->tanggal_pemeriksaan->toDateString(),
+            'kategori_spk' => $exam->hasilSPK?->kategori_kondisi,
+            'rekomendasi_spk' => $this->spkRecommendation($exam->hasilSPK?->kategori_kondisi),
+            'nilai_defuzzifikasi' => $exam->hasilSPK?->nilai_defuzzifikasi,
+            'sudah_dievaluasi' => $exam->evaluasiDokter !== null,
+        ];
+    }
+
+    private function spkRecommendation(?string $kategoriKondisi): ?string
+    {
+        return match ($kategoriKondisi) {
+            'normal' => 'Sehat',
+            'perlu_perhatian', 'perlu_evaluasi_lanjut' => 'Perlu Evaluasi Tindak Lanjut',
+            default => null,
+        };
     }
 
     private function isReadyForReview(PemeriksaanKesehatan $examination): bool

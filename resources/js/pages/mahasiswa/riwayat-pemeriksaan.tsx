@@ -39,7 +39,7 @@ export default function RiwayatPemeriksaan(props: Props) {
             <div className="min-h-screen bg-[#FCF9F8] text-[#1C1B1B]">
                 <header className="flex h-[72px] items-center border-b border-[#E5E5E5] px-5 md:px-10 xl:px-20">
                     <Link href="/mahasiswa/dashboard" className="flex items-center gap-3">
-                        <img src="/images/logo-unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
+                        <img src="/assets/logo_unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
                         <span className="text-[22px] font-extrabold text-[#B5000B]">SiPKM</span>
                     </Link>
                 </header>
@@ -145,17 +145,21 @@ export default function RiwayatPemeriksaan(props: Props) {
                                 </section>
                             )}
 
-                            {hasil_spk && (
-                                <section className="rounded-xl border border-[#E2D8D6] bg-white p-6">
-                                    <h2 className="text-lg font-bold">Hasil SPK</h2>
+                            <section className="rounded-xl border border-[#E2D8D6] bg-white p-6">
+                                <h2 className="text-lg font-bold">Hasil SPK</h2>
+                                {hasil_spk ? (
                                     <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                                         <DataItem label="Kategori" value={hasil_spk.kategori_kondisi} />
                                         <DataItem label="Nilai defuzzifikasi" value={hasil_spk.nilai_defuzzifikasi} />
                                         <DataItem label="Metode" value={hasil_spk.versi_metode} />
                                     </dl>
-                                    <p className="mt-3 text-xs text-[#5E3F3B]">Hasil pengolahan sistem, bukan pengganti evaluasi atau diagnosis dokter.</p>
-                                </section>
-                            )}
+                                ) : (
+                                    <p className="mt-3 text-sm leading-6 text-[#5E3F3B]">
+                                        Hasil SPK akan tersedia setelah data pemeriksaan fisik dan SRQ-20 lengkap serta berada dalam rentang parameter.
+                                    </p>
+                                )}
+                                {hasil_spk && <p className="mt-3 text-xs text-[#5E3F3B]">Hasil pengolahan sistem, bukan pengganti evaluasi atau diagnosis dokter.</p>}
+                            </section>
 
                             {evaluasi_dokter && (
                                 <section className="rounded-xl border border-[#E2D8D6] bg-white p-6">

@@ -2,6 +2,7 @@
 
 use App\Models\BuktiPemeriksaan;
 use App\Models\EvaluasiDokter;
+use App\Models\HasilSPK;
 use App\Models\JadwalPemeriksaan;
 use App\Models\JawabanSRQ20;
 use App\Models\Laporan;
@@ -25,6 +26,12 @@ test('database seeder populates operational tables with linked dummy records', f
     $this->seed(DatabaseSeeder::class);
 
     $examinationCount = PemeriksaanKesehatan::count();
+    $spkCount = PemeriksaanKesehatan::query()
+        ->whereNotNull('imt')
+        ->whereNotNull('tekanan_sistolik')
+        ->whereNotNull('tekanan_diastolik')
+        ->whereHas('srq20')
+        ->count();
 
     expect(Pembayaran::count())->toBe(ProfilMahasiswa::count())
         ->and(JadwalPemeriksaan::count())->toBe(3)
@@ -36,7 +43,8 @@ test('database seeder populates operational tables with linked dummy records', f
         ->and(VerifikasiPemeriksaan::count())->toBe(BuktiPemeriksaan::count())
         ->and(EvaluasiDokter::count())->toBe($examinationCount)
         ->and(Laporan::count())->toBe(4)
-        ->and(DB::table('hasil_spk')->count())->toBe(0);
+        ->and(HasilSPK::count())->toBe($spkCount)
+        ->and($spkCount)->toBeGreaterThan(0);
 
     Storage::disk('local')->assertExists('seeder/demo-bukti.txt');
 
@@ -51,6 +59,7 @@ test('database seeder populates operational tables with linked dummy records', f
         ->and(BuktiPemeriksaan::count())->toBeGreaterThan(0)
         ->and(VerifikasiPemeriksaan::count())->toBe(BuktiPemeriksaan::count())
         ->and(EvaluasiDokter::count())->toBe($examinationCount)
+        ->and(HasilSPK::count())->toBe($spkCount)
         ->and(Laporan::count())->toBe(4);
 
     Storage::disk('local')->delete('seeder/demo-bukti.txt');

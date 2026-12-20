@@ -19,11 +19,13 @@ class DashboardController extends Controller
         $pembayaran = $profil->pembayaran;
 
         $pendaftaran = $profil->pendaftaranPemeriksaan()
+            ->with('pemeriksaan.hasilSPK')
             ->first();
 
         $pemeriksaan = $pendaftaran?->pemeriksaan;
 
         $srq20 = $pemeriksaan?->srq20;
+        $hasilSpk = $pemeriksaan?->hasilSPK;
 
         return Inertia::render('mahasiswa/dashboard', [
             'mahasiswa' => [
@@ -48,6 +50,13 @@ class DashboardController extends Controller
             },
 
             'statusSrq20' => $srq20 ? 'selesai' : 'belum',
+
+            'hasilSpk' => $hasilSpk ? [
+                'nilai_defuzzifikasi' => $hasilSpk->nilai_defuzzifikasi,
+                'kategori_kondisi' => $hasilSpk->kategori_kondisi,
+                'tanggal_analisis' => $hasilSpk->tanggal_analisis?->toDateString(),
+                'versi_metode' => $hasilSpk->versi_metode,
+            ] : null,
 
             'informasiTerbaru' => [
                 [

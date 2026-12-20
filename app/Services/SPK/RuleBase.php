@@ -18,7 +18,7 @@ class RuleBase
         $rules = [];
         $normalCombinations = [
             'normal|normal|normal|rendah',
-            'normal|normal|normal|sedang',
+            'normal|meningkat|normal|rendah',
         ];
 
         foreach (['rendah', 'normal', 'tinggi'] as $imt) {

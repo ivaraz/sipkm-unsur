@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PetugasKsr\SavePemeriksaanKesehatanRequest;
 use App\Models\PemeriksaanKesehatan;
 use App\Models\PendaftaranPemeriksaan;
+use App\Services\SPK\MamdaniSPKService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -146,7 +147,8 @@ class PemeriksaanController extends Controller
 
     public function update(
         SavePemeriksaanKesehatanRequest $request,
-        PendaftaranPemeriksaan $registration
+        PendaftaranPemeriksaan $registration,
+        MamdaniSPKService $spkService,
     ) {
         $registration->load('mahasiswa.pembayaran');
 
@@ -161,7 +163,7 @@ class PemeriksaanController extends Controller
         $heightInMeters = (float) $validated['tinggi_badan'] / 100;
         $bmi = round((float) $validated['berat_badan'] / ($heightInMeters ** 2), 2);
 
-        DB::transaction(function () use ($registration, $validated, $pressure, $bmi) {
+        $examination = DB::transaction(function () use ($registration, $validated, $pressure, $bmi) {
             $exam = PemeriksaanKesehatan::query()
                 ->where('id_pendaftaran', $registration->id_pendaftaran)
                 ->lockForUpdate()
@@ -175,7 +177,7 @@ class PemeriksaanController extends Controller
                     'id_user_petugas' => Auth::id(),
                 ]);
             } else {
-                PemeriksaanKesehatan::create([
+                $exam = PemeriksaanKesehatan::create([
                     ...$validated,
                     'id_pendaftaran' => $registration->id_pendaftaran,
                     'tekanan_darah' => $pressure,
@@ -183,7 +185,10 @@ class PemeriksaanController extends Controller
                     'id_user_petugas' => Auth::id(),
                 ]);
             }
+
+            return $exam;
         });
+        $spkService->recalculate($examination);
 
         return redirect()
             ->route('petugas-ksr.pemeriksaan.index')

@@ -35,7 +35,7 @@ export default function PendaftaranPemeriksaan({ mahasiswa }: Props) {
                 <header className="h-[72px] border-b border-[#E5E5E5] px-6 md:px-20 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <img
-                            src="/images/logo-unsur.png"
+                            src="/assets/logo_unsur.png"
                             alt="Logo UNSUR"
                             className="h-9 w-9 object-contain"
                         />

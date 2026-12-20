@@ -15,6 +15,7 @@ use App\Models\ProfilMahasiswa;
 use App\Models\SRQ20;
 use App\Models\User;
 use App\Models\VerifikasiPemeriksaan;
+use App\Services\SPK\MamdaniSPKService;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -142,6 +143,8 @@ class OperationalDataSeeder extends Seeder
                         );
                     }
 
+                    app(MamdaniSPKService::class)->recalculate($examination);
+
                     if ($isExternal) {
                         BuktiPemeriksaan::updateOrCreate(
                             [
@@ -175,9 +178,9 @@ class OperationalDataSeeder extends Seeder
                         [
                             'id_user_dokter' => $dokter->id_user,
                             'tanggal_evaluasi' => $schedule->tanggal_pemeriksaan,
-                            'kesimpulan' => 'Contoh evaluasi dummy; bukan diagnosis medis.',
+                            'kesimpulan' => 'Sehat',
                             'catatan' => 'Data simulasi untuk pengujian aplikasi.',
-                            'rekomendasi_tindak_lanjut' => 'Gunakan evaluasi dokter yang sebenarnya.',
+                            'rekomendasi_tindak_lanjut' => null,
                         ],
                     );
 

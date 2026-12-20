@@ -49,7 +49,10 @@ export default function ImportPMB({ periods, programStudies }: Props) {
             <Head title="Import Data PMB" />
             <div className="min-h-screen bg-slate-50 text-slate-900">
                 <header className="border-b bg-white px-5 py-4 md:px-10">
-                    <Link href="/admin/peserta" className="text-xl font-bold text-[#93000A]">SiPKM Admin</Link>
+                    <Link href="/admin/peserta" className="inline-flex items-center gap-3 text-xl font-bold text-[#93000A]">
+                        <img src="/assets/logo_unsur.png" alt="Logo Universitas Suryakancana" className="size-10 object-contain" />
+                        SiPKM Admin
+                    </Link>
                 </header>
                 <main className="mx-auto w-full max-w-[1000px] px-5 py-8 md:px-10">
                     <Link href="/admin/peserta" className="inline-flex items-center gap-2 text-sm font-semibold text-[#B5000B]">

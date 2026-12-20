@@ -8,6 +8,7 @@ interface Examination {
     nomor_register: string;
     program_studi: string;
     kategori_spk: string | null;
+    rekomendasi_spk: "Sehat" | "Perlu Evaluasi Tindak Lanjut" | null;
     sudah_dievaluasi: boolean;
     tanggal_evaluasi: string | null;
 }
@@ -81,7 +82,7 @@ export default function DoctorExaminations({ examinations, filters }: Props) {
                                 <div className="text-sm">
                                     <p className="font-medium">Pemeriksaan {examination.tanggal_pemeriksaan}</p>
                                     <p className="mt-1 text-xs text-slate-500">
-                                        Hasil SPK: {examination.kategori_spk ?? "Belum tersedia"}
+                                        Hasil SPK: {examination.rekomendasi_spk ? `${examination.rekomendasi_spk} (${examination.kategori_spk})` : "Belum tersedia"}
                                         {examination.tanggal_evaluasi ? ` · Evaluasi ${examination.tanggal_evaluasi}` : ""}
                                     </p>
                                 </div>

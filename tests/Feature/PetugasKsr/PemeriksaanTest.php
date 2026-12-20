@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Pembayaran;
+use App\Models\HasilSPK;
 use App\Models\PendaftaranPemeriksaan;
 use App\Models\ProfilMahasiswa;
+use App\Models\PemeriksaanKesehatan;
+use App\Models\SRQ20;
 use App\Models\User;
 use Database\Seeders\MasterDataSeeder;
 use Database\Seeders\RoleSeeder;
@@ -87,6 +90,33 @@ test('KSR can record physical measurements and calculated BMI', function () {
     expect((float) $exam->berat_badan)->toBe(65.0);
     expect((float) $exam->imt)->toBe(22.49);
     expect($exam->id_user_petugas)->toBe($ksr->id_user);
+    expect(HasilSPK::where('id_pemeriksaan', $exam->id_pemeriksaan)->exists())->toBeFalse();
+});
+
+test('KSR recalculates SPK when SRQ-20 was submitted first', function () {
+    [$ksr, $registration] = createKsrWithRegistration($this);
+    $examination = PemeriksaanKesehatan::create([
+        'id_pendaftaran' => $registration->id_pendaftaran,
+        'tanggal_pemeriksaan' => now()->toDateString(),
+    ]);
+    SRQ20::create([
+        'id_pemeriksaan' => $examination->id_pemeriksaan,
+        'tanggal_pengisian' => now()->toDateString(),
+        'total_skor' => 0,
+        'status_screening' => 'tidak_terindikasi',
+    ]);
+
+    $this->actingAs($ksr)
+        ->put("/petugas-ksr/pemeriksaan/{$registration->id_pendaftaran}", [
+            'tanggal_pemeriksaan' => now()->toDateString(),
+            'tinggi_badan' => '170',
+            'berat_badan' => '65',
+            'tekanan_sistolik' => 120,
+            'tekanan_diastolik' => 80,
+        ])
+        ->assertRedirect('/petugas-ksr/pemeriksaan');
+
+    expect(HasilSPK::where('id_pemeriksaan', $examination->id_pemeriksaan)->exists())->toBeTrue();
 });
 
 test('KSR cannot edit registrations without validated payments', function () {

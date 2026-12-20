@@ -50,14 +50,8 @@ export default function AkunRole({ users, roles, filters }: Props) {
 function AccountRow({ account, roles }: { account: Account; roles: string[] }) {
     const form = useForm({
         status_akun: account.status_akun,
-        roles: account.roles,
+        roles: account.roles.length ? [account.roles[0]] : [],
     });
-
-    const toggleRole = (role: string) => {
-        form.setData("roles", form.data.roles.includes(role)
-            ? form.data.roles.filter((item) => item !== role)
-            : [...form.data.roles, role]);
-    };
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
@@ -68,10 +62,21 @@ function AccountRow({ account, roles }: { account: Account; roles: string[] }) {
     };
 
     return (
-        <form onSubmit={submit} className="grid grid-cols-1 gap-4 rounded-xl border bg-white p-5 lg:grid-cols-[1fr_180px_1fr_auto] lg:items-center">
+        <form onSubmit={submit} className="grid grid-cols-1 gap-4 rounded-xl border bg-white p-5 lg:grid-cols-[1fr_180px_220px_auto] lg:items-center">
             <div><p className="font-semibold">{account.name}</p><p className="mt-1 text-xs text-slate-500">{account.username} · {account.email}</p></div>
             <select value={form.data.status_akun} onChange={(event) => form.setData("status_akun", event.target.value as "aktif" | "nonaktif")} className="rounded-lg border px-3 py-2 text-sm"><option value="aktif">Aktif</option><option value="nonaktif">Nonaktif</option></select>
-            <div className="flex flex-wrap gap-2">{roles.map((role) => <label key={role} className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs ${form.data.roles.includes(role) ? "border-[#B5000B] bg-red-50 text-[#93000A]" : "text-slate-600"}`}><input type="checkbox" checked={form.data.roles.includes(role)} onChange={() => toggleRole(role)} className="mr-1" />{role}</label>)}</div>
+            <select
+                value={form.data.roles[0] ?? ""}
+                onChange={(event) => form.setData("roles", event.target.value ? [event.target.value] : [])}
+                className="rounded-lg border bg-white px-3 py-2 text-sm"
+            >
+                <option value="">Pilih role</option>
+                {roles.map((role) => (
+                    <option key={role} value={role}>
+                        {role}
+                    </option>
+                ))}
+            </select>
             <div className="text-right"><button type="submit" disabled={form.processing || form.data.roles.length === 0} className="rounded-lg bg-[#B5000B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{form.processing ? "Memproses..." : "Simpan"}</button>{form.errors.roles && <p className="mt-1 text-xs text-red-600">{form.errors.roles}</p>}</div>
         </form>
     );

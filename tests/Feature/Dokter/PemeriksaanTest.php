@@ -84,7 +84,7 @@ test('doctor can save and update one evaluation per examination', function () {
 
     $this->actingAs($doctor)
         ->put("/dokter/pemeriksaan/{$examination->id_pemeriksaan}/evaluasi", [
-            'kesimpulan' => 'Perlu evaluasi lanjutan',
+            'kesimpulan' => 'Tidak Sehat',
             'catatan' => 'Catatan pemeriksaan dokter.',
             'rekomendasi_tindak_lanjut' => 'Konsultasi sesuai kebutuhan.',
         ])
@@ -92,19 +92,38 @@ test('doctor can save and update one evaluation per examination', function () {
 
     $evaluation = EvaluasiDokter::where('id_pemeriksaan', $examination->id_pemeriksaan)->firstOrFail();
 
-    expect($evaluation->kesimpulan)->toBe('Perlu evaluasi lanjutan');
+    expect($evaluation->kesimpulan)->toBe('Tidak Sehat');
+    expect($evaluation->rekomendasi_tindak_lanjut)->toBe('Konsultasi sesuai kebutuhan.');
     expect($evaluation->id_user_dokter)->toBe($doctor->id_user);
 
     $this->actingAs($doctor)
         ->put("/dokter/pemeriksaan/{$examination->id_pemeriksaan}/evaluasi", [
-            'kesimpulan' => 'Evaluasi diperbarui',
+            'kesimpulan' => 'Sehat',
             'catatan' => null,
-            'rekomendasi_tindak_lanjut' => null,
+            'rekomendasi_tindak_lanjut' => 'Harus terhapus saat sehat.',
         ])
         ->assertRedirect();
 
-    expect($evaluation->fresh()->kesimpulan)->toBe('Evaluasi diperbarui');
+    expect($evaluation->fresh()->kesimpulan)->toBe('Sehat');
+    expect($evaluation->fresh()->rekomendasi_tindak_lanjut)->toBeNull();
     expect(EvaluasiDokter::where('id_pemeriksaan', $examination->id_pemeriksaan)->count())->toBe(1);
+});
+
+test('doctor evaluation requires valid conclusion and follow-up when tidak sehat', function () {
+    [$doctor, $examination] = createDoctorExamination($this);
+
+    $this->actingAs($doctor)
+        ->put("/dokter/pemeriksaan/{$examination->id_pemeriksaan}/evaluasi", [
+            'kesimpulan' => 'Lainnya',
+        ])
+        ->assertSessionHasErrors('kesimpulan');
+
+    $this->actingAs($doctor)
+        ->put("/dokter/pemeriksaan/{$examination->id_pemeriksaan}/evaluasi", [
+            'kesimpulan' => 'Tidak Sehat',
+            'rekomendasi_tindak_lanjut' => null,
+        ])
+        ->assertSessionHasErrors('rekomendasi_tindak_lanjut');
 });
 
 test('non-doctor cannot access doctor review routes', function () {

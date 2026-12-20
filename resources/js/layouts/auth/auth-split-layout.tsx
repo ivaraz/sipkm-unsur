@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { HeartPulse } from 'lucide-react';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -19,9 +18,11 @@ export default function AuthSplitLayout({
                     href={home()}
                     className="relative z-10 flex items-center gap-3 px-12 pt-10"
                 >
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-white text-[#93000A] shadow-lg">
-                        <HeartPulse className="size-6" />
-                    </span>
+                    <img
+                        src="/assets/logo_unsur.png"
+                        alt="Logo Universitas Suryakancana"
+                        className="size-11 rounded-xl bg-white object-contain p-0.5 shadow-lg"
+                    />
                     <span>
                         <span className="block text-xl font-extrabold tracking-tight">SiPKM</span>
                         <span className="mt-0.5 block text-xs text-white/70">UNSUR Cianjur</span>
@@ -46,9 +47,11 @@ export default function AuthSplitLayout({
                         href={home()}
                         className="mb-10 flex items-center gap-3 lg:hidden"
                     >
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-[#93000A] text-white">
-                            <HeartPulse className="size-5" />
-                        </span>
+                        <img
+                            src="/assets/logo_unsur.png"
+                            alt="Logo Universitas Suryakancana"
+                            className="size-10 rounded-xl bg-white object-contain p-0.5"
+                        />
                         <span className="text-xl font-extrabold text-[#93000A]">SiPKM</span>
                     </Link>
                     <div className="mb-7">

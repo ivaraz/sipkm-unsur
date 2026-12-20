@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\HasilSPK;
 use App\Models\PemeriksaanKesehatan;
 use App\Models\PendaftaranPemeriksaan;
 use App\Models\ProfilMahasiswa;
+use App\Models\SRQ20;
 use App\Models\User;
 use Database\Seeders\MasterDataSeeder;
 use Database\Seeders\RoleSeeder;
@@ -33,6 +35,12 @@ test('admin can view and update health examination data', function () {
         'imt' => 22.49,
         'tekanan_darah' => '120/80',
     ]);
+    SRQ20::create([
+        'id_pemeriksaan' => $examination->id_pemeriksaan,
+        'tanggal_pengisian' => now()->toDateString(),
+        'total_skor' => 0,
+        'status_screening' => 'tidak_terindikasi',
+    ]);
 
     $this->actingAs($admin)
         ->get('/admin/pemeriksaan-kesehatan')
@@ -54,6 +62,7 @@ test('admin can view and update health examination data', function () {
     $examination->refresh();
     expect((float) $examination->tinggi_badan)->toBe(175.0);
     expect((float) $examination->imt)->toBe(22.86);
+    expect(HasilSPK::where('id_pemeriksaan', $examination->id_pemeriksaan)->exists())->toBeTrue();
 });
 
 test('dashboard route redirects users to their role dashboard', function () {

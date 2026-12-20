@@ -47,7 +47,7 @@ export default function Pembayaran({ mahasiswa, pembayaran }: Props) {
             <div className="min-h-screen bg-[#FCF9F8] text-[#1C1B1B]">
                 <header className="flex h-[72px] items-center justify-between border-b border-[#E5E5E5] px-5 md:px-10 xl:px-20">
                     <Link href="/mahasiswa/dashboard" className="flex items-center gap-3">
-                        <img src="/images/logo-unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
+                        <img src="/assets/logo_unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
                         <span className="text-[22px] font-extrabold text-[#B5000B]">SiPKM</span>
                     </Link>
                 </header>

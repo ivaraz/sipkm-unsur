@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Pembayaran;
+use App\Models\HasilSPK;
 use App\Models\PemeriksaanKesehatan;
 use App\Models\PendaftaranPemeriksaan;
 use App\Models\ProfilMahasiswa;
@@ -57,6 +58,12 @@ test('srq20 stores 20 answers and threshold', function () {
     $pemeriksaan = PemeriksaanKesehatan::create([
         'id_pendaftaran' => $pendaftaran->id_pendaftaran,
         'tanggal_pemeriksaan' => now()->toDateString(),
+        'tinggi_badan' => 170,
+        'berat_badan' => 65,
+        'imt' => 22.49,
+        'tekanan_darah' => '120/80',
+        'tekanan_sistolik' => 120,
+        'tekanan_diastolik' => 80,
     ]);
 
     $jawaban = array_fill(0, 20, 'tidak');
@@ -73,6 +80,7 @@ test('srq20 stores 20 answers and threshold', function () {
     expect($srq20->total_skor)->toBe(5);
     expect($srq20->status_screening)->toBe('terindikasi');
     expect($srq20->jawaban()->count())->toBe(20);
+    expect(HasilSPK::where('id_pemeriksaan', $pemeriksaan->id_pemeriksaan)->exists())->toBeTrue();
 });
 
 test('mahasiswa can upload external examination proof', function () {

@@ -16,11 +16,19 @@ interface Mahasiswa {
     program_studi: string;
 }
 
+interface HasilSpk {
+    nilai_defuzzifikasi: string;
+    kategori_kondisi: string;
+    tanggal_analisis: string;
+    versi_metode: string;
+}
+
 interface DashboardProps {
     mahasiswa: Mahasiswa;
     statusPemeriksaan: Status;
     statusPembayaran: Status;
     statusSrq20: Status;
+    hasilSpk: HasilSpk | null;
     informasiTerbaru: {
         judul: string;
         deskripsi: string;
@@ -95,6 +103,7 @@ export default function Dashboard({
     statusPemeriksaan,
     statusPembayaran,
     statusSrq20,
+    hasilSpk,
     informasiTerbaru,
 }: DashboardProps) {
     return (
@@ -109,7 +118,7 @@ export default function Dashboard({
                         className="flex items-center gap-3"
                     >
                         <img
-                            src="/images/logo-unsur.png"
+                            src="/assets/logo_unsur.png"
                             alt="Logo Universitas Suryakancana"
                             className="h-9 w-9 object-contain"
                         />
@@ -187,6 +196,46 @@ export default function Dashboard({
                             href="/mahasiswa/srq20"
                             icon={FileCheck2}
                         />
+                    </section>
+
+                    <section className="rounded-xl border border-[#E2D8D6] bg-white p-[22px]">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-xl font-bold leading-7 text-[#131B2E]">
+                                Hasil SPK
+                            </h2>
+                            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                hasilSpk
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : "bg-amber-50 text-amber-700"
+                            }`}>
+                                {hasilSpk ? "Tersedia" : "Belum tersedia"}
+                            </span>
+                        </div>
+                        {hasilSpk ? (
+                            <>
+                                <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div>
+                                        <dt className="text-xs font-medium text-[#5E3F3B]">Kategori</dt>
+                                        <dd className="mt-1 text-sm font-semibold">{hasilSpk.kategori_kondisi}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-xs font-medium text-[#5E3F3B]">Nilai defuzzifikasi</dt>
+                                        <dd className="mt-1 text-sm font-semibold">{hasilSpk.nilai_defuzzifikasi}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-xs font-medium text-[#5E3F3B]">Metode</dt>
+                                        <dd className="mt-1 text-sm font-semibold">{hasilSpk.versi_metode}</dd>
+                                    </div>
+                                </dl>
+                                <p className="mt-3 text-xs text-[#5E3F3B]">
+                                    Dianalisis {hasilSpk.tanggal_analisis}. Hasil sistem bukan pengganti evaluasi atau diagnosis dokter.
+                                </p>
+                            </>
+                        ) : (
+                            <p className="mt-3 text-sm leading-6 text-[#5E3F3B]">
+                                Hasil SPK akan tersedia setelah data pemeriksaan fisik dan SRQ-20 lengkap serta berada dalam rentang parameter.
+                            </p>
+                        )}
                     </section>
 
                     {/* Latest information and shortcuts */}

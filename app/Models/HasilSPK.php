@@ -20,7 +20,7 @@ class HasilSPK extends Model
     protected function casts(): array
     {
         return [
-            'nilai_defuzzifikasi' => 'decimal:3',
+            'nilai_defuzzifikasi' => 'decimal:12',
             'tanggal_analisis' => 'date',
         ];
     }

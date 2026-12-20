@@ -1,28 +1,6 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { ArrowLeft, CheckCircle2, ClipboardList } from "lucide-react";
-
-const pertanyaan = [
-    "Apakah Anda sering merasa sakit kepala?",
-    "Apakah nafsu makan Anda buruk?",
-    "Apakah tidur Anda tidak nyenyak?",
-    "Apakah Anda mudah merasa takut?",
-    "Apakah tangan Anda gemetar?",
-    "Apakah Anda merasa tegang, gugup, atau cemas?",
-    "Apakah pencernaan Anda buruk?",
-    "Apakah Anda merasa sulit berpikir jernih?",
-    "Apakah Anda merasa tidak bahagia?",
-    "Apakah Anda sering menangis?",
-    "Apakah Anda sulit menikmati kegiatan sehari-hari?",
-    "Apakah Anda merasa sulit mengambil keputusan?",
-    "Apakah pekerjaan Anda terasa menyulitkan?",
-    "Apakah Anda tidak mampu berperan bermanfaat dalam kehidupan?",
-    "Apakah Anda kehilangan minat pada banyak hal?",
-    "Apakah Anda merasa tidak berharga?",
-    "Apakah Anda pernah berpikir ingin mengakhiri hidup?",
-    "Apakah Anda merasa lelah sepanjang waktu?",
-    "Apakah Anda memiliki rasa tidak nyaman di perut?",
-    "Apakah Anda mudah lelah?",
-];
+import { SRQ20_QUESTIONS as pertanyaan } from "@/lib/srq20-questions";
 
 interface Props {
     mahasiswa: { nama: string; nomor_register: string; program_studi: string };
@@ -51,7 +29,7 @@ export default function Srq20({ mahasiswa, srq20, dapat_mengisi }: Props) {
             <div className="min-h-screen bg-[#FCF9F8] text-[#1C1B1B]">
                 <header className="flex h-[72px] items-center border-b border-[#E5E5E5] px-5 md:px-10 xl:px-20">
                     <Link href="/mahasiswa/dashboard" className="flex items-center gap-3">
-                        <img src="/images/logo-unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
+                        <img src="/assets/logo_unsur.png" alt="Logo Universitas Suryakancana" className="h-9 w-9 object-contain" />
                         <span className="text-[22px] font-extrabold text-[#B5000B]">SiPKM</span>
                     </Link>
                 </header>

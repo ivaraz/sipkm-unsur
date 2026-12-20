@@ -27,7 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::inertia('/', 'auth/login')->name('home');
 
 Route::get('/account-inactive', function (Request $request) {
     abort_unless($request->user()?->status_akun === 'nonaktif', 404);
