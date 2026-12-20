@@ -4,7 +4,7 @@ import { Download, FileText, Filter } from "lucide-react";
 interface Props {
     summary: Record<string, number>;
     records: Array<Record<string, string>>;
-    reports: { data: Array<{ id: number; jenis_laporan: string; tanggal_mulai: string; tanggal_selesai: string; tanggal_dibuat: string; dibuat_oleh: string | null }>; links: any[] };
+    reports: { data: Array<{ id: number; jenis_laporan: string; tanggal_mulai: string; tanggal_selesai: string; tanggal_dibuat: string; file_laporan: string | null; dibuat_oleh: string | null }>; links: any[] };
     filters: Record<string, string>;
     periods: Array<{ id_periode: number; nama_periode: string; tahun: number }>;
     faculties: Array<{ id_fakultas: number; nama_fakultas: string }>;
@@ -76,7 +76,7 @@ export default function Laporan({ summary, records, reports, filters, periods, f
 
                     <section className="mt-5 rounded-xl border bg-white p-5">
                         <h2 className="font-bold">Riwayat laporan</h2>
-                        {reports.data.length ? <div className="mt-3 divide-y">{reports.data.map((report) => <div key={report.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold">{report.jenis_laporan.replaceAll("_", " ")}</p><p className="mt-1 text-xs text-slate-500">{report.tanggal_mulai} – {report.tanggal_selesai} · dibuat {report.tanggal_dibuat}{report.dibuat_oleh ? ` oleh ${report.dibuat_oleh}` : ""}</p></div><a href={`/admin/laporan/${report.id}/download`} className="inline-flex items-center gap-2 text-sm font-semibold text-[#B5000B]"><Download size={16} />Unduh CSV</a></div>)}</div> : <p className="mt-3 text-sm text-slate-500">Belum ada laporan tersimpan.</p>}
+                        {reports.data.length ? <div className="mt-3 divide-y">{reports.data.map((report) => <div key={report.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"><div><p className="text-sm font-semibold">{report.jenis_laporan.replaceAll("_", " ")}</p><p className="mt-1 text-xs text-slate-500">{report.tanggal_mulai} – {report.tanggal_selesai} · dibuat {report.tanggal_dibuat}{report.dibuat_oleh ? ` oleh ${report.dibuat_oleh}` : ""}</p></div>{report.file_laporan ? <a href={`/admin/laporan/${report.id}/download`} className="inline-flex items-center gap-2 text-sm font-semibold text-[#B5000B]"><Download size={16} />Unduh CSV</a> : <span className="text-xs text-slate-400">File laporan belum tersedia</span>}</div>)}</div> : <p className="mt-3 text-sm text-slate-500">Belum ada laporan tersimpan.</p>}
                     </section>
                 </main>
             </div>

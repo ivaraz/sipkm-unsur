@@ -43,6 +43,7 @@ class PesertaController extends Controller
                 'username' => $participant->username,
                 'email' => $participant->email,
                 'status_akun' => $participant->status_akun,
+                'profil_lengkap' => $participant->profilMahasiswa()->exists(),
                 'nomor_register' => $participant->profilMahasiswa?->nomor_register,
                 'nomor_ktp' => $participant->profilMahasiswa?->nomor_ktp,
                 'nisn' => $participant->profilMahasiswa?->nisn,
@@ -114,8 +115,7 @@ class PesertaController extends Controller
                 ...(! empty($validated['password']) ? ['password' => Hash::make($validated['password'])] : []),
             ]);
 
-            $profile = $participant->profilMahasiswa()->firstOrFail();
-            $profile->update([
+            $participant->profilMahasiswa()->updateOrCreate([], [
                 'id_prodi' => $validated['id_prodi'],
                 'id_periode' => $validated['id_periode'],
                 'nomor_register' => $validated['nomor_register'],

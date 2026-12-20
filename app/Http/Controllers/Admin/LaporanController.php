@@ -139,7 +139,9 @@ class LaporanController extends Controller
             )),
             $rows
         ));
-        Storage::disk('local')->put($path, $content);
+        if (! Storage::disk('local')->put($path, $content)) {
+            abort(500, 'Laporan gagal disimpan.');
+        }
 
         DB::transaction(fn () => Laporan::create([
             'id_user' => Auth::id(),

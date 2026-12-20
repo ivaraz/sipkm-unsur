@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\VerifikasiPembayaranController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Dokter\PemeriksaanController as DokterPemeriksaanController;
 use App\Http\Controllers\Fakultas\DashboardController as FakultasDashboardController;
+use App\Http\Controllers\Fakultas\LaporanController as FakultasLaporanController;
 use App\Http\Controllers\Mahasiswa\BuktiPemeriksaanController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\PembayaranController;
@@ -21,9 +22,28 @@ use App\Http\Controllers\Mahasiswa\PendaftaranPemeriksaanController;
 use App\Http\Controllers\Mahasiswa\Srq20Controller;
 use App\Http\Controllers\PetugasKsr\PemeriksaanController as PetugasKsrPemeriksaanController;
 use App\Http\Controllers\Prodi\DashboardController as ProdiDashboardController;
+use App\Http\Controllers\Prodi\LaporanController as ProdiLaporanController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::get('/account-inactive', function (Request $request) {
+    abort_unless($request->user()?->status_akun === 'nonaktif', 404);
+
+    return Inertia::render('auth/account-inactive');
+})->middleware('auth')->name('account.inactive');
+
+Route::get('/mahasiswa/profile-incomplete', function (Request $request) {
+    $user = $request->user();
+    abort_unless(
+        $user?->hasRole('mahasiswa') && ! $user->profilMahasiswa()->exists(),
+        404,
+    );
+
+    return Inertia::render('mahasiswa/profile-incomplete');
+})->middleware('auth')->name('mahasiswa.profile-incomplete');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardRedirectController::class)->name('dashboard');
@@ -179,6 +199,10 @@ Route::middleware(['auth', 'role:fakultas'])
     ->group(function () {
         Route::get('/dashboard', [FakultasDashboardController::class, 'index'])
             ->name('dashboard');
+        Route::get('/laporan/export', [FakultasLaporanController::class, 'export'])
+            ->name('laporan.export');
+        Route::get('/laporan', [FakultasLaporanController::class, 'index'])
+            ->name('laporan.index');
     });
 
 Route::middleware(['auth', 'role:prodi'])
@@ -187,5 +211,9 @@ Route::middleware(['auth', 'role:prodi'])
     ->group(function () {
         Route::get('/dashboard', [ProdiDashboardController::class, 'index'])
             ->name('dashboard');
+        Route::get('/laporan/export', [ProdiLaporanController::class, 'export'])
+            ->name('laporan.export');
+        Route::get('/laporan', [ProdiLaporanController::class, 'index'])
+            ->name('laporan.index');
     });
 require __DIR__.'/settings.php';

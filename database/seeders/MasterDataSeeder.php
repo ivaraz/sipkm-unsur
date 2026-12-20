@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-use App\Models\Fakultas;
 use App\Models\ProgramStudi;
 use App\Models\PeriodePMB;
 use App\Models\ProfilMahasiswa;
@@ -14,59 +13,16 @@ class MasterDataSeeder extends Seeder
 {
     public function run(): void
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Data Fakultas
-        |--------------------------------------------------------------------------
-        */
+        if (! ProgramStudi::query()->where('nama_prodi', 'Teknik Informatika')->exists()) {
+            $this->call([
+                FakultasSeeder::class,
+                ProgramStudiSeeder::class,
+            ]);
+        }
 
-        $userFakultas = User::firstOrCreate(
-            ['email' => 'fakultas@unsur.ac.id'],
-            [
-                'username' => 'fakultas',
-                'name' => 'Admin Fakultas',
-                'password' => Hash::make(
-                    "123"
-                ),
-                'status_akun' => 'aktif',
-            ]
-        );
-
-        $userFakultas->assignRole('fakultas');
-
-        $fakultas = Fakultas::firstOrCreate(
-            ['nama_fakultas' => 'Fakultas Teknik'],
-            ['id_user' => $userFakultas->id_user]
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | Data Program Studi
-        |--------------------------------------------------------------------------
-        */
-
-        $userProdi = User::firstOrCreate(
-            ['email' => 'informatika@unsur.ac.id'],
-            [
-                'username' => 'informatika',
-                'name' => 'Admin Teknik Informatika',
-                'password' => Hash::make(
-                    "123"
-                ),
-                'status_akun' => 'aktif',
-            ]
-        );
-
-        $userProdi->assignRole('prodi');
-
-        $programStudi = ProgramStudi::firstOrCreate(
-            ['nama_prodi' => 'Teknik Informatika'],
-            [
-                'id_fakultas' => $fakultas->id_fakultas,
-                'id_user' => $userProdi->id_user,
-                'jenjang' => 'S1',
-            ]
-        );
+        $programStudi = ProgramStudi::query()
+            ->where('nama_prodi', 'Teknik Informatika')
+            ->firstOrFail();
 
         /*
         |--------------------------------------------------------------------------
@@ -74,16 +30,44 @@ class MasterDataSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $periodePMB = PeriodePMB::firstOrCreate(
+        $periods = [
             [
                 'nama_periode' => 'Gelombang 1',
                 'tahun' => 2026,
-            ],
-            [
                 'tanggal_mulai' => '2026-01-01',
                 'tanggal_selesai' => '2026-03-31',
-            ]
-        );
+            ],
+            [
+                'nama_periode' => 'Gelombang 2',
+                'tahun' => 2026,
+                'tanggal_mulai' => '2026-04-01',
+                'tanggal_selesai' => '2026-06-30',
+            ],
+            [
+                'nama_periode' => 'Gelombang 3',
+                'tahun' => 2026,
+                'tanggal_mulai' => '2026-07-01',
+                'tanggal_selesai' => '2026-09-30',
+            ],
+            [
+                'nama_periode' => 'Gelombang 4',
+                'tahun' => 2026,
+                'tanggal_mulai' => '2026-10-01',
+                'tanggal_selesai' => '2026-12-31',
+            ],
+        ];
+
+        foreach ($periods as $periodData) {
+            $period = PeriodePMB::query()->firstOrNew([
+                'nama_periode' => $periodData['nama_periode'],
+                'tahun' => $periodData['tahun'],
+            ]);
+            $period->fill($periodData)->save();
+
+            if ($periodData['nama_periode'] === 'Gelombang 1') {
+                $periodePMB = $period;
+            }
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -100,6 +84,10 @@ class MasterDataSeeder extends Seeder
                 'status_akun' => 'aktif',
             ]
         );
+
+        if ($userMahasiswa->email_verified_at === null) {
+            $userMahasiswa->forceFill(['email_verified_at' => now()])->save();
+        }
 
         $userMahasiswa->assignRole('mahasiswa');
 

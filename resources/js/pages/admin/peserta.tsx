@@ -9,6 +9,7 @@ interface Participant {
     username: string;
     email: string;
     status_akun: "aktif" | "nonaktif";
+    profil_lengkap: boolean;
     nomor_register: string | null;
     nomor_ktp: string | null;
     nisn: string | null;
@@ -250,6 +251,11 @@ function ParticipantRow({
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${participant.status_akun === "aktif" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                         {participant.status_akun === "aktif" ? "Aktif" : "Nonaktif"}
                     </span>
+                    {!participant.profil_lengkap && (
+                        <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                            Profil belum lengkap
+                        </span>
+                    )}
                 </div>
                 <p className="mt-1 text-sm text-slate-500">{participant.nomor_register ?? "-"} · {participant.program_studi ?? "-"}</p>
             </div>

@@ -19,6 +19,7 @@ test('admin dashboard shows aggregate operational summary', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('admin/dashboard')
+            ->where('auth.roles', ['admin'])
             ->where('summary.peserta', 1)
             ->has('registrationStatuses')
             ->has('paymentStatuses')
